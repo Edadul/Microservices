@@ -1,0 +1,14 @@
+###
+GET http://localhost:3000
+###
+POST http://localhost:3000/create/py
+Content-Type: application/json
+
+{
+  "imageName": "im0",
+  "code": "n = 8\nfor i in range(n):\n  print(i)" 
+}
+
+###
+GET http://localhost:3000/run/py?imageName=im0
+###
