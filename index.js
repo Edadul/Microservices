@@ -1,5 +1,5 @@
 import express from "express";
-import * as files from "./utils/files.js";
+import { createContainer } from "./services/dockerService.js";
 
 const app = express();
 const desiredPort = process.env.PORT ?? 3000;
@@ -9,40 +9,25 @@ app.get("/", (req, res) => {
   res.send("Hello World!");
 });
 
-app.post("/create/py", (req, res) => {
-  const { code, imageName } = req.body;
+app.post("/deploy", async (req, res) => {
+  try {
+    const { name, code } = req.body;
+    if (!name || !code)
+      return res
+        .status(400)
+        .json({ error: "Fields: name and code are required" });
 
-  if (!code || !imageName) {
-    return res.status(400).json({ error: "Code and imagename are required" });
-  }
-
-  const serviceDir = files.createMicroserviceFile(code, imageName);
-
-  files
-    .buildDockerImage(serviceDir, imageName)
-    .then((output) => {
-      res.json({ success: true, output });
-    })
-    .catch((error) => {
-      res.status(500).json({ Error: error });
+    const serviceInfo = await createContainer(name, code);
+    res.json({
+      message: "Microservice created successfully",
+      ...serviceInfo,
     });
-});
-
-app.get("/run/py", (req, res) => {
-  const { imageName } = req.query;
-
-  if (!imageName) {
-    return res.status(400).json({ error: "Imagename required" });
-  }
-
-  files
-    .runDockerContainer(imageName)
-    .then((output) => {
-      res.json({ success: true, output });
-    })
-    .catch((error) => {
-      res.status(500).json({ Error: error });
+  } catch (error) {
+    console.error("error:", error);
+    res.status(500).json({
+      error: { message: "Error deploying microservice", details: error },
     });
+  }
 });
 
 app.listen(desiredPort, () => {

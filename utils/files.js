@@ -3,7 +3,7 @@ import path from "path";
 import { exec } from "child_process";
 
 export const createMicroserviceFile = (code, imageName) => {
-  const serviceDir = path.join("microservices", `${imageName}`);
+  const serviceDir = path.join("services", `${imageName}`);
   const dockerFile = `FROM python:latest
   WORKDIR /app
   COPY . /app

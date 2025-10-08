@@ -1,14 +1,30 @@
 ###
 GET http://localhost:3000
+
 ###
-POST http://localhost:3000/create/py
+POST http://localhost:3000/deploy
 Content-Type: application/json
 
 {
-  "imageName": "im0",
-  "code": "n = 8\nfor i in range(n):\n  print(i)" 
+  "name": "sayhi",
+  "code": "from flask import Flask, request, jsonify\napp = Flask(__name__)\n@app.get('/')\ndef saludar():\n    nombre = request.args.get('nombre', None)\n    if not nombre:\n        return jsonify({'error': \"Debes enviar el parámetro 'nombre'\"}), 400\n    mensaje = f'Hello, {nombre}!'\n    return jsonify({'mensaje': mensaje})\n\nif __name__ == '__main__':\n    app.run(host='0.0.0.0', port=5000)"
 }
 
-###
-GET http://localhost:3000/run/py?imageName=im0
-###
+# {
+#   "name": "multiplier",
+#   "code": "from flask import Flask, request, jsonify\napp = Flask(__name__)\n@app.get('/')\ndef multiplicar():\n    try:\n        a = float(request.args.get('a', 0))\n        b = float(request.args.get('b', 0))\n        return jsonify({'resultado': a * b})\n    except ValueError:\n        return jsonify({'error': 'Parámetros inválidos'}), 400\n\nif __name__ == '__main__':\n    app.run(host='0.0.0.0', port=5000)"
+# }
+
+# {
+#   "name": "adder",
+#   "code": "from flask import Flask, request, jsonify\napp = Flask(__name__)\n@app.get('/')\ndef sumar():\n    try:\n        a = float(request.args.get('a', 0))\n        b = float(request.args.get('b', 0))\n        return jsonify({'resultado': a + b})\n    except ValueError:\n        return jsonify({'error': 'Parámetros inválidos'}), 400\n\nif __name__ == '__main__':\n    app.run(host='0.0.0.0', port=5000)"
+# }
+
+### Sumador
+GET http://localhost:5000?a=13&b=24
+
+### multiplicador
+GET http://localhost:5001?a=50&b=3
+
+### saludador
+GET http://localhost:5002?nombre=Andres
