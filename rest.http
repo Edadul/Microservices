@@ -2,29 +2,104 @@
 GET http://localhost:3000
 
 ###
-POST http://localhost:3000/deploy
+POST https://microservices-bpl2.onrender.com/deploy
 Content-Type: application/json
 
 {
-  "name": "sayhi",
-  "code": "from flask import Flask, request, jsonify\napp = Flask(__name__)\n@app.get('/')\ndef saludar():\n    nombre = request.args.get('nombre', None)\n    if not nombre:\n        return jsonify({'error': \"Debes enviar el parámetro 'nombre'\"}), 400\n    mensaje = f'Hello, {nombre}!'\n    return jsonify({'mensaje': mensaje})\n\nif __name__ == '__main__':\n    app.run(host='0.0.0.0', port=5000)"
+  "name": "adder",
+  "code": "from flask import Flask, request, jsonify\napp = Flask(__name__)\n@app.get('/')\ndef sumar():\n    try:\n        a = float(request.args.get('a', 0))\n        b = float(request.args.get('b', 0))\n        return jsonify({'resultado': a + b})\n    except ValueError:\n        return jsonify({'error': 'Parámetros inválidos'}), 400\n\nif __name__ == '__main__':\n    app.run(host='0.0.0.0', port=5000)"
 }
+
+# {
+#   "name": "sayhi",
+#   "code": "from flask import Flask, request, jsonify\napp = Flask(__name__)\n@app.get('/')\ndef saludar():\n    nombre = request.args.get('nombre', None)\n    if not nombre:\n        return jsonify({'error': \"Debes enviar el parámetro 'nombre'\"}), 400\n    mensaje = f'Hello, {nombre}!'\n    return jsonify({'mensaje': mensaje})\n\nif __name__ == '__main__':\n    app.run(host='0.0.0.0', port=5000)"
+# }
 
 # {
 #   "name": "multiplier",
 #   "code": "from flask import Flask, request, jsonify\napp = Flask(__name__)\n@app.get('/')\ndef multiplicar():\n    try:\n        a = float(request.args.get('a', 0))\n        b = float(request.args.get('b', 0))\n        return jsonify({'resultado': a * b})\n    except ValueError:\n        return jsonify({'error': 'Parámetros inválidos'}), 400\n\nif __name__ == '__main__':\n    app.run(host='0.0.0.0', port=5000)"
 # }
 
-# {
-#   "name": "adder",
-#   "code": "from flask import Flask, request, jsonify\napp = Flask(__name__)\n@app.get('/')\ndef sumar():\n    try:\n        a = float(request.args.get('a', 0))\n        b = float(request.args.get('b', 0))\n        return jsonify({'resultado': a + b})\n    except ValueError:\n        return jsonify({'error': 'Parámetros inválidos'}), 400\n\nif __name__ == '__main__':\n    app.run(host='0.0.0.0', port=5000)"
-# }
-
 ### Sumador
-GET http://localhost:5000?a=13&b=24
+GET http://localhost:5000?a=13&b=12
 
 ### multiplicador
-GET http://localhost:5001?a=50&b=3
+GET http://localhost:5001?a=14&b=2
 
 ### saludador
 GET http://localhost:5002?nombre=Andres
+
+### ROBLE
+POST http://localhost:3000/signup
+Content-Type: application/json
+
+{
+  "name": "Esteban Dadul",
+  "email": "edadul@uninorte.edu.co",
+  "password": "Giselo@06"
+}
+
+###
+POST http://localhost:3000/login
+Content-Type: application/json
+
+{
+  "email": "edadul05@hotmail.com",
+  "password": "Giselo@06"
+}
+
+# {
+#   "email": "edadul@uninorte.edu.co",
+#   "password": "Giselo@06"
+# }
+
+###
+POST http://localhost:3000/logout
+Content-Type: application/json
+
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NjJlZTY1YS0yZWYyLTQ1OWUtYTQ5ZC1hN2E5MDk3NWU3MWUiLCJlbWFpbCI6ImVkYWR1bDA1QGhvdG1haWwuY29tIiwiZGJOYW1lIjoib2xhX2EzNDNmMzA3MzQiLCJyb2xlSWQiOiIzMzk3ZGUwMC05ZmNjLTQzNzAtOTEzYS03NjdmOTNjMzdhY2YiLCJyb2xlIjoiYWRtaW4iLCJzZXNzaW9uSWQiOiIzMTM2NzE3OC0yMzVhLTQ5YWMtOThmMi02ZGQ3OGFmNzU2NTciLCJpYXQiOjE3NTk5ODEyMzgsImV4cCI6MTc1OTk4MjEzOH0.goDDSzEiZPJHbIlPBg4lUnRJROdCGXbkR91Jr3LgEJw"
+}
+
+### VERIFY TOKEN
+GET http://localhost:3000/verifyToken?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NjJlZTY1YS0yZWYyLTQ1OWUtYTQ5ZC1hN2E5MDk3NWU3MWUiLCJlbWFpbCI6ImVkYWR1bDA1QGhvdG1haWwuY29tIiwiZGJOYW1lIjoib2xhX2EzNDNmMzA3MzQiLCJyb2xlSWQiOiIzMzk3ZGUwMC05ZmNjLTQzNzAtOTEzYS03NjdmOTNjMzdhY2YiLCJyb2xlIjoiYWRtaW4iLCJzZXNzaW9uSWQiOiIzMTM2NzE3OC0yMzVhLTQ5YWMtOThmMi02ZGQ3OGFmNzU2NTciLCJpYXQiOjE3NTk5ODEyMzgsImV4cCI6MTc1OTk4MjEzOH0.goDDSzEiZPJHbIlPBg4lUnRJROdCGXbkR91Jr3LgEJw
+
+###
+POST http://localhost:3000/db/create
+Content-Type: application/json
+
+{
+  "dbConfig": {
+    "tableName": "microservices",
+    "description": "this table is created for testing",
+    "columns": [
+      { "name": "id", "type": "integer", "isPrimary": true },
+      { "name": "name", "type": "varchar" }
+    ]
+  },
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NjJlZTY1YS0yZWYyLTQ1OWUtYTQ5ZC1hN2E5MDk3NWU3MWUiLCJlbWFpbCI6ImVkYWR1bDA1QGhvdG1haWwuY29tIiwiZGJOYW1lIjoib2xhX2EzNDNmMzA3MzQiLCJyb2xlSWQiOiIzMzk3ZGUwMC05ZmNjLTQzNzAtOTEzYS03NjdmOTNjMzdhY2YiLCJyb2xlIjoiYWRtaW4iLCJzZXNzaW9uSWQiOiIzMTM2NzE3OC0yMzVhLTQ5YWMtOThmMi02ZGQ3OGFmNzU2NTciLCJpYXQiOjE3NTk5ODEyMzgsImV4cCI6MTc1OTk4MjEzOH0.goDDSzEiZPJHbIlPBg4lUnRJROdCGXbkR91Jr3LgEJw"
+}
+
+###
+POST http://localhost:3000/db/insert
+Content-Type: application/json
+
+{
+  "tableName": "borrador",
+  "records": [
+    {"name": "esteban"},
+    {"name": "Andres"}
+  ],
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NjJlZTY1YS0yZWYyLTQ1OWUtYTQ5ZC1hN2E5MDk3NWU3MWUiLCJlbWFpbCI6ImVkYWR1bDA1QGhvdG1haWwuY29tIiwiZGJOYW1lIjoib2xhX2EzNDNmMzA3MzQiLCJyb2xlSWQiOiIzMzk3ZGUwMC05ZmNjLTQzNzAtOTEzYS03NjdmOTNjMzdhY2YiLCJyb2xlIjoiYWRtaW4iLCJzZXNzaW9uSWQiOiIzMTM2NzE3OC0yMzVhLTQ5YWMtOThmMi02ZGQ3OGFmNzU2NTciLCJpYXQiOjE3NTk5ODEyMzgsImV4cCI6MTc1OTk4MjEzOH0.goDDSzEiZPJHbIlPBg4lUnRJROdCGXbkR91Jr3LgEJw"
+}
+
+###
+POST http://localhost:3000/db/delete
+Content-Type: application/json
+
+{
+  "tableName": "borrador",
+  "idColumn": "_id",
+  "idValue": "xV18u1dshARC",
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NjJlZTY1YS0yZWYyLTQ1OWUtYTQ5ZC1hN2E5MDk3NWU3MWUiLCJlbWFpbCI6ImVkYWR1bDA1QGhvdG1haWwuY29tIiwiZGJOYW1lIjoib2xhX2EzNDNmMzA3MzQiLCJyb2xlSWQiOiIzMzk3ZGUwMC05ZmNjLTQzNzAtOTEzYS03NjdmOTNjMzdhY2YiLCJyb2xlIjoiYWRtaW4iLCJzZXNzaW9uSWQiOiIzMTM2NzE3OC0yMzVhLTQ5YWMtOThmMi02ZGQ3OGFmNzU2NTciLCJpYXQiOjE3NTk5ODEyMzgsImV4cCI6MTc1OTk4MjEzOH0.goDDSzEiZPJHbIlPBg4lUnRJROdCGXbkR91Jr3LgEJw"
+}
