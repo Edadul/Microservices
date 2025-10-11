@@ -33,3 +33,9 @@ export const verifyToken = (token) => {
     headers: { Authorization: `Bearer ${token}` },
   });
 };
+
+export const refreshToken = (rToken) => {
+  return API.post(`/auth/${PROJECT_ID}/refresh-token`, {
+    refreshToken: rToken,
+  });
+};

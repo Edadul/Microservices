@@ -1,12 +1,47 @@
 import "dotenv/config";
 import express from "express";
-import { createContainer } from "./services/dockerService.js";
-import { login, logout, register, verifyToken } from "./services/auth.js";
-import { createTable, deleteFromTable, insert } from "./services/database.js";
+import { createContainer, deleteContainer } from "./services/dockerService.js";
+import { createProxyMiddleware } from "http-proxy-middleware";
+import {
+  readProxyRoutes,
+  updateProxyRoutes,
+  writeProxyRoutes,
+} from "./services/services.js";
+import {
+  login,
+  logout,
+  refreshToken,
+  register,
+  verifyToken,
+} from "./services/auth.js";
+import {
+  createTable,
+  deleteFromTable,
+  getTable,
+  insert,
+  update,
+} from "./services/database.js";
 
 const app = express();
 const desiredPort = process.env.PORT ?? 3000;
 app.use(express.json());
+
+function updateRoutes() {
+  const routes = readProxyRoutes();
+
+  for (const service of routes) {
+    console.log(`Mapping route: /${service.route_name} -> ${service.url}`);
+    app.use(
+      `/${service.route_name}`,
+      createProxyMiddleware({
+        target: service.url,
+        changeOrigin: true,
+        pathRewrite: { [`/${service.route_name}`]: "" },
+      })
+    );
+  }
+}
+updateRoutes();
 
 app.get("/", (req, res) => {
   res.send("Hello World!");
@@ -88,6 +123,49 @@ app.get("/verifyToken", async (req, res) => {
   }
 });
 
+app.get("/refreshToken", async (req, res) => {
+  const { rToken } = req.query;
+
+  try {
+    const response = await refreshToken(rToken);
+
+    res.status(200).json({ message: response?.data });
+  } catch (err) {
+    console.error("Error:", err.response?.data || err.message);
+
+    res.status(err.response?.status || 500).json({
+      message: err.message,
+      status: err.response?.status,
+      data: err.response?.data || null,
+    });
+  }
+});
+
+app.post("/db/read/:tableName", async (req, res) => {
+  const { tableName } = req.params;
+  const { params, accessToken } = req.body;
+
+  const tableParams = {
+    tableName,
+    ...params,
+  };
+
+  try {
+    console.log("📦 Sent to getTable:", {
+      tableParams,
+      accessToken: accessToken.slice(0, 10) + "...",
+    });
+
+    const response = await getTable(tableParams, accessToken);
+
+    res.status(200).json({ data: response?.data });
+  } catch (err) {
+    console.error("Error:", err.response?.data || err.message);
+
+    res.status(err.response?.status || 500).json(err);
+  }
+});
+
 app.post("/db/create", async (req, res) => {
   const { dbConfig, accessToken } = req.body;
 
@@ -126,16 +204,31 @@ app.post("/db/insert", async (req, res) => {
   }
 });
 
-app.post("/db/delete", async (req, res) => {
-  const { tableName, idColumn, idValue, accessToken } = req.body;
+app.post("/db/update", async (req, res) => {
+  const { data, accessToken } = req.body;
 
   try {
-    const response = await deleteFromTable(
-      tableName,
-      idColumn,
-      idValue,
-      accessToken
-    );
+    const response = await update(data, accessToken);
+
+    res
+      .status(200)
+      .json({ message: "Update successfull", data: response?.data });
+  } catch (err) {
+    console.error("Error:", err.response?.data || err.message);
+
+    res.status(err.response?.status || 500).json({
+      message: err.message,
+      status: err.response?.status,
+      data: err.response?.data || null,
+    });
+  }
+});
+
+app.post("/db/delete", async (req, res) => {
+  const { data, accessToken } = req.body;
+
+  try {
+    const response = await deleteFromTable(data, accessToken);
 
     res
       .status(200)
@@ -153,13 +246,28 @@ app.post("/db/delete", async (req, res) => {
 
 app.post("/deploy", async (req, res) => {
   try {
-    const { name, code } = req.body;
+    const { name, code, accessToken } = req.body;
     if (!name || !code)
       return res
         .status(400)
         .json({ error: "Fields: name and code are required" });
-
     const serviceInfo = await createContainer(name, code);
+
+    await fetch("http://localhost:3000/db/insert", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        tableName: "route",
+        records: [{ route_name: serviceInfo.name, url: serviceInfo.url }],
+        accessToken,
+      }),
+    });
+
+    await updateProxyRoutes(accessToken);
+    updateRoutes();
+
     res.json({
       message: "Microservice created successfully",
       ...serviceInfo,
@@ -169,6 +277,38 @@ app.post("/deploy", async (req, res) => {
     res.status(500).json({
       error: { message: "Error deploying microservice", details: error },
     });
+  }
+});
+
+app.post("/ms/delete/:msName", async (req, res) => {
+  try {
+    const { msName } = req.params;
+    const { accessToken } = req.body;
+    await fetch("http://localhost:3000/db/delete", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        data: {
+          tableName: "route",
+          idColumn: "route_name",
+          idValue: msName,
+        },
+        accessToken,
+      }),
+    });
+
+    await deleteContainer(msName);
+    await updateProxyRoutes(accessToken);
+    updateRoutes();
+
+    res
+      .status(200)
+      .json({ message: `Microservice ${msName} deleted successfully` });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json(err);
   }
 });
 
